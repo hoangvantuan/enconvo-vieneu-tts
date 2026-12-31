@@ -2,7 +2,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { apiKey, serverUrl, tuning, type PluginOptions } from "./settings.ts";
 
-const REPLY_TIMEOUT_MS = 10_000;
+const REPLY_TIMEOUT_MS = 5_000;
 /** Longest silence while audio is being made; a slow CPU still sends some every second or so. */
 const AUDIO_TIMEOUT_MS = 60_000;
 const BUSY_LIMIT_MS = 120_000;

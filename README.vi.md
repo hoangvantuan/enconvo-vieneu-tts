@@ -44,7 +44,7 @@ HOST=0.0.0.0 VIENEU_API_KEY=tu-chon-mot-khoa uv run python -m apps.openai_speech
 enconvo plugin install hoangvantuan/enconvo-vieneu-tts@dist
 ```
 
-Hoặc trong Enconvo, mở **Plugins → Add** rồi nhập cùng địa chỉ. Hãy giữ `@dist`: nhánh này chứa plugin đã build và được cập nhật ở mỗi bản phát hành.
+Hoặc trong Enconvo, mở **Plugins → Add → Add from GitHub** rồi dán `hoangvantuan/enconvo-vieneu-tts@dist`. Hãy giữ `@dist`: nhánh này chứa plugin đã build và được cập nhật ở mỗi bản phát hành.
 
 ### 3. Chọn giọng
 
@@ -69,7 +69,7 @@ Nội dung thay đổi nằm ở trang [Releases](https://github.com/hoangvantua
 | --- | --- | --- |
 | Server Address | `http://127.0.0.1:8000` | Nơi API giọng nói đang chạy. |
 | API Key | trống | `VIENEU_API_KEY` của máy chủ, nếu có. |
-| Voice | Hải Đăng | Lấy từ máy chủ. Bấm làm mới sau khi thêm giọng ở đó. |
+| Voice | Hải Đăng | Lấy từ máy chủ mỗi khi mở danh sách. |
 | Speech Speed | 1x | Giữ nguyên cao độ. Khác 1x thì cần ffmpeg. |
 | Temperature | 0.8 | 0 đến 2. Thấp thì đều giọng, cao thì sinh động nhưng khó đoán hơn. |
 | Top P | 0.95 | 0.01 đến 1. Thấp thì bám vào âm chắc chắn nhất. |
@@ -87,7 +87,7 @@ Giá trị mặc định là của chính VieNeu. Hãy đổi từng mục một
 | `Couldn't reach the VieNeu server` | Kiểm tra máy đã bật và API đang chạy: mở `http://<địa-chỉ>:8000/health` trong trình duyệt. Nếu gọi từ máy khác, máy chủ cần `HOST=0.0.0.0` và tường lửa phải mở cổng. |
 | `has no VieNeu speech API` | Địa chỉ có thể là trang web (7860). Hãy dùng cổng của API, 8000. |
 | `refused the API key` | Nhập `VIENEU_API_KEY` của máy chủ vào **API Key**. |
-| `unknown voice` | Bấm làm mới cạnh **Voice** rồi chọn giọng khác. Giọng thêm qua API chỉ còn đến khi máy chủ khởi động lại. |
+| `unknown voice` | Chọn lại **Voice**. Giọng thêm qua API chỉ còn đến khi máy chủ khởi động lại. |
 | Ngắt quãng giữa các câu | Máy chủ tạo giọng chậm hơn tốc độ phát. Xem bên dưới. |
 
 **Tăng tốc máy chủ.** Theo [số đo của VieNeu](https://github.com/pnnbao97/VieNeu-TTS/blob/main/docs/streaming.md), CPU 6 nhân mất khoảng 0,6 giây để tạo 1 giây giọng nói. GPU NVIDIA làm tốt hơn khi có nhiều câu cùng lúc. Với CPU có VNNI, `VIENEU_PRECISION=int8` cũng nhanh hơn; CPU không có VNNI có thể bị méo tiếng.
