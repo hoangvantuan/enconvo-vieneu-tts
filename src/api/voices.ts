@@ -11,7 +11,12 @@ import type { PluginOptions } from "../settings.ts";
 export default async function main(request: Request) {
     try {
         // Callers don't always send the plugin's settings along, so start from the saved ones.
-        const saved = await CommandManageUtils.loadCommandConfig({ commandKey: "vieneu_tts|say", useAsRunParams: true });
+        // Only these two: loading the voice setting makes Enconvo call this very route, without end.
+        const saved = await CommandManageUtils.loadCommandConfig({
+            commandKey: "vieneu_tts|say",
+            includes: ["server_url", "api_key"],
+            useAsRunParams: true,
+        });
         const sent = await request.json().catch(() => ({}));
         const voices = await fetchVoices({ ...saved, ...sent } as PluginOptions);
         if (voices.length === 0) throw new Error("The VieNeu server offers no voices.");
