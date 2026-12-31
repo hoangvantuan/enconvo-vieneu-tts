@@ -49,7 +49,7 @@ HOST=0.0.0.0 VIENEU_API_KEY=choose-a-key uv run python -m apps.openai_speech
 enconvo plugin install hoangvantuan/enconvo-vieneu-tts@dist
 ```
 
-Or in Enconvo, open **Plugins → Add** and give the same address. Keep `@dist`: that branch holds the built plugin and moves forward with every release.
+Or in Enconvo, open **Plugins → Add → Add from GitHub** and paste `hoangvantuan/enconvo-vieneu-tts@dist`. Keep `@dist`: that branch holds the built plugin and moves forward with every release.
 
 ### 3. Choose a voice
 
@@ -74,7 +74,7 @@ What changed is on the [Releases](https://github.com/hoangvantuan/enconvo-vieneu
 | --- | --- | --- |
 | Server Address | `http://127.0.0.1:8000` | Where the speech API runs. |
 | API Key | empty | The server's `VIENEU_API_KEY`, if it has one. |
-| Voice | Hải Đăng | Read from the server. Press refresh after adding a voice there. |
+| Voice | Hải Đăng | Read from the server each time the list opens. |
 | Speech Speed | 1x | Keeps the pitch. Needs ffmpeg for any speed but 1x. |
 | Temperature | 0.8 | 0 to 2. Lower is steadier, higher is livelier but less predictable. |
 | Top P | 0.95 | 0.01 to 1. Lower keeps to the likeliest sounds. |
@@ -92,7 +92,7 @@ The defaults are VieNeu's own. Change one at a time and listen; most people neve
 | `Couldn't reach the VieNeu server` | Check that the computer is on and the API runs: open `http://<address>:8000/health` in a browser. From another computer, the server needs `HOST=0.0.0.0` and an open firewall port. |
 | `has no VieNeu speech API` | The address is probably the web UI (7860). Use the API's port, 8000. |
 | `refused the API key` | Enter the server's `VIENEU_API_KEY` in **API Key**. |
-| `unknown voice` | Press refresh beside **Voice** and pick another one. Voices added through the API last until the server restarts. |
+| `unknown voice` | Pick another **Voice**. Voices added through the API last until the server restarts. |
 | Pauses between sentences | The server makes speech slower than it plays. See below. |
 
 **A faster server.** VieNeu's [measurements](https://github.com/pnnbao97/VieNeu-TTS/blob/main/docs/streaming.md) put a 6-core CPU at about 0.6 seconds of work per second of speech. An NVIDIA GPU does better with several sentences at once. On a CPU with VNNI, `VIENEU_PRECISION=int8` is faster too; on CPUs without it, the audio can come out garbled.
