@@ -1,0 +1,97 @@
+# Every merge into main that changes the built plugin becomes a release:
+# the built files go to branch `dist`, which Enconvo installs from and checks for updates,
+# and a GitHub release v<version> is created. Changes to docs or tests alone release nothing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build a new version if the plugin changed
+        id: build
+        run: |
+          last=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --merged HEAD --sort=-v:refname | head -1 | sed 's/^v//')
+          if [ -n "$last" ]; then
+            # Built as the last version, the files differ from the released ones only if the plugin changed.
+            scripts/build-dist.sh "$last" out
+            mkdir released && git archive origin/dist | tar -x -C released
+            if diff -r released out; then
+              echo "The built plugin is the same as v$last: nothing to release." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          version=$(node scripts/next-version.mjs "$last")
+          scripts/build-dist.sh "$version" out
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.build.outputs.version
+        with:
+          name: plugin
+          path: out/
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: needs.build.outputs.version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin
+          path: out
+      - name: Commit the built plugin to branch dist
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f out
+          tree=$(git write-tree --prefix=out/)
+          parent=()
+          if [ -n "$(git ls-remote origin refs/heads/dist)" ]; then
+            git fetch -q --depth=1 origin dist
+            parent=(-p FETCH_HEAD)
+            if [ "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$tree" ]; then
+              echo "Branch dist already has v$VERSION."
+              exit 0
+            fi
+          fi
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "v$VERSION" -m "Built from $GITHUB_SHA")
+          git push origin "$commit:refs/heads/dist"
+      - name: Create the GitHub release
+        run: |
+          (cd out && zip -qr "../vieneu_tts-$VERSION.zip" .)
+          gh release create "v$VERSION" "vieneu_tts-$VERSION.zip" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes

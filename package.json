@@ -1,0 +1,167 @@
+{
+  "$schema": "https://enconvo.com/schemas/extension.json",
+  "name": "vieneu_tts",
+  "version": "0.0.0-dev",
+  "title": "VieNeu TTS",
+  "description": "Read text aloud with natural Vietnamese voices from your own VieNeu-TTS server.",
+  "author": "hoangvantuan",
+  "icon": "icon.png",
+  "license": "MIT",
+  "homepage": "https://github.com/hoangvantuan/enconvo-vieneu-tts#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoangvantuan/enconvo-vieneu-tts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hoangvantuan/enconvo-vieneu-tts/issues"
+  },
+  "keywords": [
+    "enconvo",
+    "enconvo-plugin",
+    "text-to-speech",
+    "tts",
+    "vietnamese",
+    "vieneu"
+  ],
+  "private": true,
+  "type": "module",
+  "minAppVersion": "2.5.6",
+  "categories": [
+    "Text To Speech"
+  ],
+  "preferences": [
+    {
+      "name": "server_url",
+      "title": "Server Address",
+      "description": "Address of your VieNeu-TTS speech API, such as http://192.168.1.10:8000. This is not the web UI on port 7860.",
+      "type": "textfield",
+      "required": true,
+      "default": "http://127.0.0.1:8000",
+      "placeholder": "http://127.0.0.1:8000"
+    },
+    {
+      "name": "api_key",
+      "title": "API Key",
+      "description": "Only needed when the server was started with VIENEU_API_KEY.",
+      "type": "password",
+      "required": false
+    }
+  ],
+  "commands": [
+    {
+      "name": "say",
+      "title": "VieNeu TTS",
+      "description": "Natural Vietnamese voices from your own VieNeu-TTS server.",
+      "icon": "icon.png",
+      "commandType": "provider",
+      "provider_category": "tts",
+      "mode": "no-view",
+      "private": true,
+      "preferences": [
+        {
+          "name": "voice",
+          "title": "Voice",
+          "description": "The voices your server offers, including ones cloned on it.",
+          "type": "dropdown",
+          "required": false,
+          "dataProxy": "vieneu_tts/voices",
+          "default": "Hải Đăng"
+        },
+        {
+          "name": "speed",
+          "title": "Speech Speed",
+          "description": "Keeps the pitch. Any speed but 1x needs ffmpeg on this Mac.",
+          "type": "dropdown",
+          "required": false,
+          "dataProxy": "tts/voices/speed",
+          "default": "1"
+        },
+        {
+          "name": "temperature",
+          "title": "Temperature",
+          "description": "0 to 2. Lower is steadier, higher is livelier but less predictable. VieNeu's default is 0.8.",
+          "type": "number",
+          "required": false,
+          "default": 0.8,
+          "group": "Fine-tuning"
+        },
+        {
+          "name": "top_p",
+          "title": "Top P",
+          "description": "0.01 to 1. Lower keeps to the likeliest sounds. VieNeu's default is 0.95.",
+          "type": "number",
+          "required": false,
+          "default": 0.95,
+          "group": "Fine-tuning"
+        },
+        {
+          "name": "top_k",
+          "title": "Top K",
+          "description": "1 to 1024. How many candidate sounds are considered at each step. VieNeu's default is 25.",
+          "type": "number",
+          "required": false,
+          "default": 25,
+          "group": "Fine-tuning"
+        },
+        {
+          "name": "repetition_penalty",
+          "title": "Repetition Penalty",
+          "description": "1 to 2. Raise it a little when a voice stutters or drags a sound. VieNeu's default is 1.2.",
+          "type": "number",
+          "required": false,
+          "default": 1.2,
+          "group": "Fine-tuning"
+        },
+        {
+          "name": "max_chars",
+          "title": "Characters per Chunk",
+          "description": "64 to 512. Long text is split at sentence ends into chunks of this size. VieNeu's default is 256.",
+          "type": "number",
+          "required": false,
+          "default": 256,
+          "group": "Fine-tuning"
+        },
+        {
+          "name": "file_sample_rate",
+          "title": "File Quality",
+          "description": "Sample rate of saved audio files. Live reading always uses 24 kHz, the rate of Enconvo's player.",
+          "type": "dropdown",
+          "required": false,
+          "default": "48000",
+          "group": "Fine-tuning",
+          "data": [
+            {
+              "title": "48 kHz (best)",
+              "value": "48000"
+            },
+            {
+              "title": "24 kHz (smaller)",
+              "value": "24000"
+            },
+            {
+              "title": "16 kHz (smallest)",
+              "value": "16000"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scripts": {
+    "build": "enconvo plugin build",
+    "validate": "enconvo plugin validate",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@enconvo/api": "^0.1.174"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  }
+}

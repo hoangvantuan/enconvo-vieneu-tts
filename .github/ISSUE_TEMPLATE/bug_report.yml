@@ -1,0 +1,34 @@
+name: Bug report
+description: Something doesn't work / Báo lỗi
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out API keys, server addresses and private text. You can write in English or Vietnamese.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the exact error message, if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: Plugin 1.0.0, Enconvo 2.5.23, macOS 27
+    validations:
+      required: true
+  - type: dropdown
+    id: server
+    attributes:
+      label: The VieNeu server runs on
+      options: [CPU, NVIDIA GPU, Not sure]
+    validations:
+      required: true

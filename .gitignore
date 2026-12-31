@@ -1,0 +1,9 @@
+node_modules/
+# Written by `enconvo plugin build`
+skills/
+out/
+.DS_Store
+.env
+.env.*
+*.enconvo
+*.zip
